@@ -104,29 +104,10 @@ template $KCShotAppWindow: Adw.ApplicationWindow {
                 content: Adw.NavigationPage {
                     title: _("Content");
 
-                    Gtk.Stack stack {
-                        Gtk.StackPage {
-                            name: 'message';
-
-                            child: Adw.StatusPage {
-                                title: _("(´• ω •`)");
-                                description: _("The history is disabled");
-                                icon-name: 'action-unavailable-symbolic';
-                            };
-                        }
-
-                        Gtk.StackPage {
-                            name: 'image-grid';
-
-                            child: Gtk.ScrolledWindow {
-                                propagate-natural-width: true;
-                                min-content-height: 600;
-
-                                child: Gtk.GridView image_grid {
-                                    min-columns: 3;
-                                };
-                            };
-                        }
+                    Gtk.ScrolledWindow {
+                        child: $KCShotHistoryGrid {
+                            history-model: bind template.history-model;
+                        };
                     }
                 };
             };

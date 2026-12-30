@@ -32,9 +32,12 @@ impl RowData {
 }
 
 mod underlying {
-    use std::cell::RefCell;
+    use std::{cell::RefCell, marker::PhantomData};
 
-    use gtk4::glib::{self, Properties, prelude::*, subclass::prelude::*};
+    use gtk4::{
+        gio,
+        glib::{self, Properties, prelude::*, subclass::prelude::*},
+    };
 
     #[derive(Default, Debug, Properties)]
     #[properties(wrapper_type = super::RowData)]
@@ -45,10 +48,18 @@ mod underlying {
         pub(super) time: RefCell<String>,
         #[property(get, set, default_value = None)]
         pub(super) url: RefCell<Option<String>>,
+        #[property(get = Self::get_file)]
+        file: PhantomData<Option<gio::File>>,
 
         /// We need to keep the context menu here because creating context menus on every right click
         /// behaves strangely
         pub(super) context_menu: RefCell<Option<gtk4::PopoverMenu>>,
+    }
+
+    impl RowData {
+        fn get_file(&self) -> Option<gio::File> {
+            self.path.borrow().as_ref().map(gio::File::for_path)
+        }
     }
 
     #[glib::object_subclass]

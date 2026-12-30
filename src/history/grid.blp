@@ -1,0 +1,47 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $KCShotHistoryGrid: Gtk.Widget {
+    layout-manager: Gtk.BinLayout {};
+
+    Gtk.Stack stack {
+        Gtk.StackPage {
+            name: 'message';
+
+            child: Adw.StatusPage {
+                title: _("(´• ω •`)");
+                description: _("The history is disabled");
+                icon-name: 'action-unavailable-symbolic';
+            };
+        }
+
+        Gtk.StackPage {
+            name: 'image-grid';
+
+            child: Gtk.ScrolledWindow {
+                child: Gtk.GridView image_grid {
+                    min-columns: 3;
+
+                    model: Gtk.SingleSelection selection_model {
+                        model: bind template.history-model;
+                    };
+
+                    factory: Gtk.BuilderListItemFactory {
+                        template ListItem {
+                            child: Gtk.Picture {
+                                height-request: 400;
+                                width-request: 300;
+                                file: bind (template.item as <$KcshotRowData>).file;
+
+                                Gtk.GestureClick {
+                                    button: 3;
+                                    released => $on_context_menu();
+                                }
+                            };
+                        }
+                    };
+                };
+            };
+        }
+    }
+}
