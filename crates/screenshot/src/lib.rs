@@ -49,7 +49,7 @@ enum DisplayServerKind {
     X11 { can_retrieve_windows: bool },
     GenericWayland,
     Hyprland,
-    Niri,
+    Niri { can_retrieve_windows: bool },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,12 +104,21 @@ impl WmFeatures {
 
     fn can_retrieve_windows(self) -> bool {
         use DisplayServerKind::*;
-        matches!(
-            self.display_server_kind,
-            X11 {
+
+        #[expect(
+            clippy::match_like_matches_macro,
+            reason = "I can format match in a prettier way"
+        )]
+        match self.display_server_kind {
+            Hyprland
+            | X11 {
                 can_retrieve_windows: true,
-            } | Hyprland
-        )
+            }
+            | Niri {
+                can_retrieve_windows: true,
+            } => true,
+            _ => false,
+        }
     }
 }
 

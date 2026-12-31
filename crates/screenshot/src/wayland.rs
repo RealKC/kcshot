@@ -11,6 +11,7 @@ use crate::DisplayServerKind;
 use crate::{Result, Window, WmFeatures};
 
 mod hyprland;
+mod niri;
 
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
@@ -21,6 +22,11 @@ pub enum Error {
     },
     #[error("Failed to take screenshot: {0}")]
     Wayshot(#[from] libwayshot::Error),
+    #[error("Failed to retrive windows: {details}")]
+    FailedToRetrieveWindows {
+        #[source]
+        details: Box<dyn std::error::Error>,
+    },
 }
 
 pub(super) fn get_wm_features() -> Result<WmFeatures> {
@@ -31,7 +37,9 @@ pub(super) fn get_wm_features() -> Result<WmFeatures> {
             if xdg_current_desktop.eq_ignore_ascii_case("hyprland") {
                 DisplayServerKind::Hyprland
             } else if xdg_current_desktop.eq_ignore_ascii_case("niri") {
-                DisplayServerKind::Niri
+                DisplayServerKind::Niri {
+                    can_retrieve_windows: niri::can_retrieve_windows(),
+                }
             } else {
                 tracing::warn!(
                     "Unknown Wayland compositor ('{xdg_current_desktop}'), assuming a generic Wayland setup."
@@ -50,7 +58,7 @@ pub(super) fn get_wm_features() -> Result<WmFeatures> {
     let wm_features = WmFeatures {
         display_server_kind,
         screenshot_method: match display_server_kind {
-            DisplayServerKind::Niri | DisplayServerKind::Hyprland => {
+            DisplayServerKind::Niri { .. } | DisplayServerKind::Hyprland => {
                 crate::ScreenshotMethod::WlrScreencopy
             }
             _ => crate::ScreenshotMethod::Portals,
@@ -91,9 +99,11 @@ pub(super) fn take_screenshot() -> Result<ImageSurface> {
 pub(super) fn get_windows() -> Result<Vec<Window>> {
     let wm_features = WmFeatures::get()?;
 
-    if wm_features.display_server_kind == DisplayServerKind::Hyprland {
-        hyprland::get_windows()
-    } else {
-        Ok(vec![])
+    match wm_features.display_server_kind {
+        DisplayServerKind::Hyprland => hyprland::get_windows(),
+        DisplayServerKind::Niri {
+            can_retrieve_windows: true,
+        } => niri::get_windows(),
+        _ => Ok(vec![]),
     }
 }
