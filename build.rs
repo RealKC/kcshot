@@ -32,6 +32,11 @@ fn main() {
 fn compile_blueprints(blueprintc: &str, blueprints: &[&str], target: &str) {
     let mut blueprint = Command::new(blueprintc);
 
+    let blueprintc_dir = std::fs::canonicalize("subprojects/blueprint-compiler").unwrap();
+    if std::fs::exists(&blueprintc_dir).unwrap_or(false) {
+        blueprint.current_dir(blueprintc_dir);
+    }
+
     // blueprintc.args(["batch-compile", target, "src/"]);
     blueprint.arg("batch-compile");
     blueprint.arg(target);
