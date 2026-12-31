@@ -150,9 +150,5 @@ pub fn will_make_use_of_desktop_portals() -> bool {
         return false;
     };
 
-    if wm_features.screenshot_method == ScreenshotMethod::Portals {
-        return true;
-    }
-
-    false
+    wm_features.screenshot_method == ScreenshotMethod::Portals
 }
